@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Criar .env e secrets de teste
+        run: |
+          cat > srcs/.env <<'EOF'
+          MYSQL_DATABASE=ci_db
+          MYSQL_USER=ci_user
+          WP_ADMIN_USER=ci_master
+          WP_EDITOR_USER=ci_editor
+          EDITOR_EMAIL=editor@ci.local
+          ADMIN_EMAIL=admin@ci.local
+          DOMAIN_NAME=localhost
+          LOGIN=runner
+          EOF
+          mkdir -p secrets
+          for s in db_root_password db_password wp_pwd_editor wp_pwd_admin; do
+            openssl rand -hex 16 > secrets/$s.txt
+          done
+      - name: Validar docker-compose.yml
+        run: docker compose -f srcs/docker-compose.yml config -q
+      - name: Construir imagens
+        run: docker compose -f srcs/docker-compose.yml build
