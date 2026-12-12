@@ -1,152 +1,66 @@
-*The very first line must be italicized and read: This project has been created as part of the 42 curriculum by manandre.*
+*This project has been created as part of the 42 curriculum by manandre.*
 
-#  Description
+<div align="center">
 
-Inception consists of building a complete web services infrastructure using Docker and Docker Compose, following best practices for isolation and configuration. The main idea is to create a small, fully containerized __ecosystem of servers__.”
+# Inception
 
-The goal is to configure multiple services that work together, such as a web server __Nginx__, a database __MariaDB__, and a content management system __WordPress__, all running in separate containers but interconnected to form a complete and functional application.
+**A containerized web infrastructure built from scratch with Docker.**
 
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+![NGINX](https://img.shields.io/badge/NGINX-009639?style=flat-square&logo=nginx&logoColor=white)
+![WordPress](https://img.shields.io/badge/WordPress-21759B?style=flat-square&logo=wordpress&logoColor=white)
+![MariaDB](https://img.shields.io/badge/MariaDB-003545?style=flat-square&logo=mariadb&logoColor=white)
 
-# Project description
-## Use of Docker
-
-Docker is used to containerize each service, ensuring isolation, reproducibility, and consistency across environments. Instead of relying on pre-built images, this project emphasizes building custom images tailored to the specific needs of each service.
-
-Key aspects:
-
-- Each service runs in its own container
-- Services communicate through a dedicated Docker network
-- Persistent data is stored using volumes
-- Configuration is handled via environment variables and/or secrets
-- Docker Compose orchestrates the entire setup
-*The very first line must be italicized and read: This project has been created as part of the 42 curriculum by manandre.*
-
-#  Description
-
-Inception consists of building a complete web services infrastructure using Docker and Docker Compose, following best practices for isolation and configuration. The main idea is to create a small, fully containerized __ecosystem of servers__.”
-
-The goal is to configure multiple services that work together, such as a web server __Nginx__, a database __MariaDB__, and a content management system __WordPress__, all running in separate containers but interconnected to form a complete and functional application.
-
-
-# Project description
-## Use of Docker
-
-Docker is used to containerize each service, ensuring isolation, reproducibility, and consistency across environments. Instead of relying on pre-built images, this project emphasizes building custom images tailored to the specific needs of each service.
-
-Key aspects:
-
-- Each service runs in its own container
-- Services communicate through a dedicated Docker network
-- Persistent data is stored using volumes
-- Configuration is handled via environment variables and/or secrets
-- Docker Compose orchestrates the entire setup
-
-## Design Choices
-
-- Separation of concerns: Each service (Nginx, MariaDB, WordPress) is isolated in its own container
-- Security: Sensitive data is not hardcoded and is managed through environment variables or secrets
-- Persistence: Data is preserved using Docker volumes
-- Custom configuration: Services are built using custom Dockerfiles rather than relying on ready-made images
-- Networking: Containers communicate over an internal network rather than exposing unnecessary ports
-
-## Comparisons
-### Virtual Machines vs Docker
-
-|    Virtual Machines       |           Docker          |  
-|---------------------------|---------------------------|
-| Full OS per instance 	    | Shares host OS kernel     |
-| Heavier, slower startup	| Lightweight, fast startup |
-| More resource consumption	| Efficient resource usage  |
-| Strong isolation	        | Process-level isolation   |
-
-## Secrets vs Environment Variables
-
-| Secrets                                  | Environment Variablesme           |
-|------------------------------------------|-----------------------------------|
-| More secure (not exposed in plain text)  | Easier to use                     |
-| Stored separately from code              | Often stored in config files      |
-| Ideal for passwords, keys                | Suitable for non-sensitive configs|
-| Harder to manage locally                 | Simple and widely supported       |
-
-## Docker Network vs Host Network
-| Docker Network	                | Host Network                       |
-|-----------------------------------|------------------------------------|
-| Isolated container communication  | Shares host network directly       |
-| Safer and more controlled	        | Less secure                        |
-| Custom internal DNS	            | No isolation                       |
-| Default for multi-container apps  | Used for performance-critical cases|
-
-## Docker Volumes vs Bind Mounts
-| Docker Volumes	         | Bind Mounts                   |
-|----------------------------|-------------------------------|
-| Managed by Docker	         | Linked to host filesystem     |
-| Better portability	     | Depends on host structure     |
-| Safer and easier to backup | More flexible for development |
-| Recommended for production | Common in development         |
-
-# Instructions
-
-
-# Resources
-## Design Choices
-
-- Separation of concerns: Each service (Nginx, MariaDB, WordPress) is isolated in its own container
-- Security: Sensitive data is not hardcoded and is managed through environment variables or secrets
-- Persistence: Data is preserved using Docker volumes
-- Custom configuration: Services are built using custom Dockerfiles rather than relying on ready-made images
-- Networking: Containers communicate over an internal network rather than exposing unnecessary ports
-
-## Comparisons
-### Virtual Machines vs Docker
-
-|    Virtual Machines       |           Docker          |  
-|---------------------------|---------------------------|
-| Full OS per instance 	    | Shares host OS kernel     |
-| Heavier, slower startup	| Lightweight, fast startup |
-| More resource consumption	| Efficient resource usage  |
-| Strong isolation	        | Process-level isolation   |
-
-## Secrets vs Environment Variables
-
-| Secrets                                  | Environment Variablesme           |
-|------------------------------------------|-----------------------------------|
-| More secure (not exposed in plain text)  | Easier to use                     |
-| Stored separately from code              | Often stored in config files      |
-| Ideal for passwords, keys                | Suitable for non-sensitive configs|
-| Harder to manage locally                 | Simple and widely supported       |
-
-## Docker Network vs Host Network
-| Docker Network	                | Host Network                       |
-|-----------------------------------|------------------------------------|
-| Isolated container communication  | Shares host network directly       |
-| Safer and more controlled	        | Less secure                        |
-| Custom internal DNS	            | No isolation                       |
-| Default for multi-container apps  | Used for performance-critical cases|
-
-## Docker Volumes vs Bind Mounts
-| Docker Volumes	         | Bind Mounts                   |
-|----------------------------|-------------------------------|
-| Managed by Docker	         | Linked to host filesystem     |
-| Better portability	     | Depends on host structure     |
-| Safer and easier to backup | More flexible for development |
-| Recommended for production | Common in development         |
-
-# Instructions
-
-## Prerequisites
-
-- Docker and Docker Compose installed
-- `sudo` available for volume operations
-- Access to the domain `manandre.42.fr` (port `443` — HTTPS)
+</div>
 
 ---
 
-## Required Structure
+## Description
 
-Before starting, make sure you have the following files and folders created at the root of the project:
+Inception builds a small ecosystem of servers with Docker Compose. Each service runs in its own container, built from a **custom Dockerfile** (no ready-made images), and they communicate over a private network.
 
-### 1. `.env` File
-Create the file `srcs/.env` with the following environment variables:
+```
+          HTTPS :443
+Client ───────────────► NGINX (TLS) ──► WordPress + PHP-FPM ──► MariaDB
+                             └────────── docker network ──────────┘
+                     volumes: wordpress files · database data
+```
+
+## Design choices
+
+- **Separation of concerns**: NGINX, WordPress and MariaDB in isolated containers
+- **Security**: TLS only, port 443 is the single entry point, credentials kept in Docker secrets
+- **Persistence**: data survives restarts through Docker volumes
+- **Networking**: internal Docker network, no unnecessary ports exposed
+
+## Comparisons
+
+| Virtual Machines | Docker |
+|---|---|
+| Full OS per instance | Shares the host kernel |
+| Heavier, slower startup | Lightweight, fast startup |
+| Strong isolation | Process-level isolation |
+
+| Secrets | Environment variables |
+|---|---|
+| Not exposed in plain text | Easier to use |
+| Ideal for passwords and keys | Fine for non-sensitive config |
+
+| Docker network | Host network |
+|---|---|
+| Isolated, internal DNS | Shares the host network |
+| Safer, default for multi-container apps | Used for performance-critical cases |
+
+| Docker volumes | Bind mounts |
+|---|---|
+| Managed by Docker, portable | Tied to the host filesystem |
+| Recommended for production | Common in development |
+
+## Instructions
+
+**Prerequisites:** Docker, Docker Compose, `sudo`, and `manandre.42.fr` pointing to your host (add it to `/etc/hosts` locally).
+
+1. Create `srcs/.env`:
 
 ```env
 MYSQL_DATABASE=wpress_database
@@ -157,84 +71,25 @@ EDITOR_EMAIL=ole@editor.com
 ADMIN_EMAIL=ola@admin.com
 ```
 
-### 2. `secrets/` Folder
-Create a `secrets/` folder at the **root of the project** containing the sensitive credential files (passwords, etc.) required by the services.
+2. Create a `secrets/` folder at the project root with the password files.
+3. Run `make` and open **https://manandre.42.fr**.
 
----
+| Command | Description |
+|---|---|
+| `make` | Build images and start all services |
+| `make up` / `make down` | Start / stop services |
+| `make clean` | Remove containers and images |
+| `make fclean` | Remove everything, including volumes and data |
+| `make re` | Full rebuild |
+| `make logs` | Follow logs (`log-db`, `log-wp`, `log-nginx` per service) |
 
-## Available Commands
+## Resources
 
-| Command          | Description                                                         |
-|------------------|---------------------------------------------------------------------|
-| `make`           | Builds the images and starts all services                           |
-| `make build`     | Creates the data folders and builds the Docker images               |
-| `make up`        | Starts the services in *detached* mode                              |
-| `make down`      | Stops the services                                                  |
-| `make clean`     | Stops services, removes containers, images, and runs a system prune |
-| `make fclean`    | Deep clean — removes everything, including volumes and local data   |
-| `make re`        | Runs `fclean` followed by `all` (full rebuild)                      |
-| `make logs`      | Shows logs for all services in real time                            |
-| `make log-db`    | Logs for the MariaDB service only                                   |
-| `make log-wp`    | Logs for the WordPress service only                                 |
-| `make log-nginx` | Logs for the NGINX service only                                     |
+- [Docker documentation](https://docs.docker.com/)
+- [NGINX documentation](https://nginx.org/)
+- [WordPress documentation](https://pt-ao.wordpress.org/)
+- [Inception guide](https://medium.com/@ssterdev/inception-guide-42-project-part-i-7e3af15eb671)
 
----
+### AI usage
 
-### How to Start the Project
-
-```bash
-# 1. Clone the repository
-git clone <repository-url>
-cd <project-name>
-
-# 2. Create the environment variables file
-cp srcs/.env.example srcs/.env  # or create it manually as shown above
-
-# 3. Create the secrets folder with the required credentials
-mkdir -p secrets
-
-# 4. Build and start the services
-make
-```
-
-Once running, access the project at:
-
-```
-https://manandre.42.fr
-```
-
->  The application is available **only via HTTPS on port 443**. Make sure the domain `manandre.42.fr` resolves to your host — you may need to add an entry to `/etc/hosts` if running locally.
-
-# Resources
-
-## Session Resource
-- [Docker Official Documentation](https://docs.docker.com/)
-- [WordPress Official Documentation](https://pt-ao.wordpress.org/)
-- [Nginx Official Documenatation](https://nginx.org/)
-- [Inception Guide](https://medium.com/@ssterdev/inception-guide-42-project-part-i-7e3af15eb671)
-
-## AI Usage
-
-AI was used in specific parts of this project to support development and learning — not to replace understanding of the concepts involved.
-
----
-
-### Tasks where AI was used
-
-| Area | Task |
-|------|------|
-| **Docker & Compose** | Helped debug `docker-compose.yml` configuration and understand service dependencies (`depends_on`, healthchecks) |
-| **NGINX** | Assisted in writing the NGINX config for TLS (SSL certificate setup, HTTPS-only on port 443, reverse proxy to WordPress) |
-| **MariaDB** | Helped structure the database initialization scripts and troubleshoot connection issues between WordPress and MariaDB |
-| **WordPress** | Supported the `wp-config.php` setup and WP-CLI automation for installing WordPress non-interactively via entrypoint scripts |
-| **Secrets management** | Advised on how to handle sensitive credentials using Docker secrets and environment variable separation |
-| **Debugging** | Used to interpret Docker error logs and diagnose container startup failures |
----
-
-### Disclaimer
-
-- Every AI suggestion was **manually reviewed, tested, and validated** before being used
-- AI was only used for tasks I already had enough context to **critically evaluate the output**
-- Whenever AI produced something I didn't fully understand, I researched it independently or discussed it with peers before accepting it
-- No AI-generated code or configuration was included without being able to **explain and justify** every part of it
-- The final understanding of the infrastructure, all architectural decisions, and responsibility for the project remain entirely with the author
+AI supported specific tasks: debugging `docker-compose.yml` and healthchecks, the NGINX TLS config, MariaDB init scripts, WP-CLI automation, secrets handling and reading container error logs. Every suggestion was reviewed, tested and understood before being used. All architectural decisions and responsibility for the project remain with the author.
